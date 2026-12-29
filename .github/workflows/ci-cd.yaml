@@ -112,7 +112,7 @@ jobs:
       - name: Install Node.js
         uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
         with:
-          node-version: "24"
+          node-version: ${{ matrix.node-version }}
           cache: "npm"
 
       - name: Install production dependencies
@@ -171,9 +171,9 @@ jobs:
           echo "::error::Expected release type to be '', got '${{ steps.action-no-publish.outputs.type }}'"
           exit 1
 
-      - name: Bump fixture version to 0.0.2
+      - name: Bump fixture version to 0.0.3
         shell: bash
-        run: ./e2e/01-setup-package.sh "${{ steps.setup.outputs.package }}" 0.0.2
+        run: ./e2e/01-setup-package.sh "${{ steps.setup.outputs.package }}" 0.0.3
 
       - id: action-publish-patch-dry
         name: Dry-run patch publish
@@ -200,6 +200,12 @@ jobs:
 
       - name: Verify patch publish
         run: ./e2e/03-verify.sh "${{ steps.setup.outputs.package }}"
+
+      - name: Check id output
+        if: ${{ steps.action-publish-patch.outputs.id != '@jsdevtools/fixture@0.0.3' }}
+        run: |
+          echo "::error::Expected id to be '@jsdevtools/fixture@0.0.3', got '${{ steps.action-publish-patch.outputs.id }}'"
+          exit 1
 
       - id: action-publish-dry-after
         name: Dry-run after patch publish

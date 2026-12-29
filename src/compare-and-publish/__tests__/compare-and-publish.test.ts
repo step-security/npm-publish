@@ -9,19 +9,22 @@ import type { PackageManifest } from "../../read-manifest.js";
 import * as subject from "../compare-and-publish.js";
 import { compareVersions } from "../compare-versions.js";
 import { getPublishArguments, getViewArguments } from "../get-arguments.js";
+import { getPackagePublishData } from "../get-package-publish-data.js";
 
 vi.mock("../../npm");
 vi.mock("../compare-versions");
 vi.mock("../get-arguments");
+vi.mock("../get-package-publish-data");
 
 describe("compareAndPublish", () => {
-  const logger = { debug: (message: string) => void message } as Logger;
+  const logger: Logger = { error: vi.fn(), debug: vi.fn() };
   const environment: NpmCliEnvironment = { foo: "bar" };
   const npmViewResult = { versions: ["0.0.1"], "dist-tags": {} };
   const npmPublishResult = {
     id: "fizzbuzz@1.2.3",
     files: [{ path: "package.json", size: 42 }],
   };
+  const npmPublishOutput = { fizzbuzz: npmPublishResult };
 
   let manifest: PackageManifest;
   let normalizedOptions: NormalizedOptions;
@@ -67,10 +70,14 @@ describe("compareAndPublish", () => {
         ignoreScripts: false,
       })
       .thenResolve({
-        successData: npmPublishResult,
+        successData: npmPublishOutput,
         errorCode: undefined,
         error: undefined,
       });
+
+    when(getPackagePublishData)
+      .calledWith("fizzbuzz", npmPublishOutput)
+      .thenReturn(npmPublishResult);
 
     when(compareVersions)
       .calledWith(
