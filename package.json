@@ -65,8 +65,8 @@
     "@types/semver": "^7.7.1",
     "axios": "^1.22.0",
     "command-line-args": "6.0.2",
-    "semver": "7.7.4",
-    "tar": "7.5.13",
+    "semver": "^7.7.4",
+    "tar": "^8.2.3",
     "validate-npm-package-name": "^7.0.1"
   }
 }
