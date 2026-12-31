@@ -11,7 +11,7 @@ import {
 } from "../normalize-options.js";
 import { useNpmEnvironment } from "../npm/index.js";
 import * as subject from "../npm-publish.js";
-import type { Logger, Options } from "../options.js";
+import type { Options } from "../options.js";
 import { type PackageManifest, readManifest } from "../read-manifest.js";
 
 vi.mock("../read-manifest");
@@ -31,8 +31,8 @@ describe("npmPublish", () => {
       access: { value: "public" },
       dryRun: { value: false },
       strategy: { value: "upgrade" },
-      logger: { debug: (message: string) => void message } as Logger,
-    } as NormalizedOptions;
+      logger: { error: vi.fn(), debug: vi.fn() },
+    } as unknown as NormalizedOptions;
 
     const publishResult: PublishResult = {
       id: "fizzbuzz@1.2.3",
